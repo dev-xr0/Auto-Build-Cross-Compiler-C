@@ -1,0 +1,1 @@
+# Génération automatique d'un cross compiler c pour l'architecture i386 sans os

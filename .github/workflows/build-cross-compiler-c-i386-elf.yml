@@ -33,7 +33,7 @@ jobs:
 
       - name: Vérification si la version a déja été compilée sur le dépot
         run : |
-          TAG_CHECK=$(git ls-remote --tags | grep i386_gcc-${{env.VERSION_GCC_LAST_CHECK}}_binutils-${{env.VERSION_BINUTILS_LAST_CHECK}})
+          TAG_CHECK=$(git ls-remote --tags | grep i386_gcc-${{env.VERSION_GCC_LAST_CHECK}}_binutils-${{env.VERSION_BINUTILS_LAST_CHECK}} || true)
           echo "TAG_CHECK=$TAG_CHECK" >> $GITHUB_ENV
 
       - name: Mise à jour des dépôts

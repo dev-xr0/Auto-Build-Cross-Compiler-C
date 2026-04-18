@@ -48,7 +48,7 @@ jobs:
           echo "TAG_CHECK=$TAG_CHECK" >> "$GITHUB_OUTPUT"
   
   build_cross_compiler:
-    if: needs.compare_version_repository.outputs.TAG_CHECK == ""
+    if: needs.compare_version_repository.outputs.TAG_CHECK == ''
     runs-on: ubuntu-latest
     permissions: 
       contents: write

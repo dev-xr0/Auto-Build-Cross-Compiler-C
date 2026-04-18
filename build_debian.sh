@@ -8,8 +8,6 @@ VERSION_GCC_LAST_CHECK=$(curl 'https://ftp.gnu.org/gnu/gcc/?C=M;O=D' | sed s/'>'
 sudo apt update -y
 
 # Installation des paquets nécessaire :
-# nasm => Compilateur asm en bin
-# qemu-system => système de virtualisation pour lancer le binaire finale
 # bison / flex => Vérification de la bonne syntaxe du code source
 # libgmp3-dev => Gére les grands nombres
 # libmpc-dev => Gére les nombres flottants

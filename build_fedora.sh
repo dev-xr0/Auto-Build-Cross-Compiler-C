@@ -8,8 +8,6 @@ VERSION_GCC_LAST_CHECK=$(curl 'https://ftp.gnu.org/gnu/gcc/?C=M;O=D' | sed s/'>'
 sudo dnf update -y
 
 # Installation des paquets nécessaire :
-# nasm => Compilateur asm en bin
-# qemu-system => système de virtualisation pour lancer le binaire finale
 # bison / flex => Vérification de la bonne syntaxe du code source
 # gmp-devel => Gére les grands nombres
 # libmpc-devel => Gére les nombres flottants
@@ -17,7 +15,7 @@ sudo dnf update -y
 # texinfo => Gére la création du manuel d'utilisation
 # gcc / gcc-c++ => Compilateur c et c++ qui permet de compiler le cross compilateur
 # make => Gére les différentes étapes de la compilation
-sudo dnf install nasm qemu-system-x86 bison flex gmp-devel libmpc-devel mpfr-devel texinfo gcc gcc-c++ make -y
+sudo dnf install bison flex gmp-devel libmpc-devel mpfr-devel texinfo gcc gcc-c++ make -y
 
 mkdir -p cross-compiler-c
 cd cross-compiler-c

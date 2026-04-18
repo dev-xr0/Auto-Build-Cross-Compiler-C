@@ -1,9 +1,9 @@
-name: Auto Build Cross Compiler C i386-elf-elf
+name: Auto Build Cross Compiler C i386-elf
 
 on: 
   push:
     branches:
-      - 'i386-elf-elf'
+      - 'i386-elf'
     paths:
       - '.github/workflows/build-cross-compiler-c-i386-elf.yml'
   schedule:
@@ -79,7 +79,7 @@ jobs:
 
       - name: Configuration des variables d'environnement
         run: |
-          echo "TARGET=i386-elf-elf" >> $GITHUB_ENV
+          echo "TARGET=i386-elf" >> $GITHUB_ENV
           echo "PREFIX=${GITHUB_WORKSPACE}/cross-compiler-build" >> $GITHUB_ENV
           echo "${GITHUB_WORKSPACE}/cross-compiler-build/bin" >> $GITHUB_PATH
 
@@ -124,4 +124,4 @@ jobs:
         uses: softprops/action-gh-release@v3
         with: 
           files: cross_compiler_c_i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
-          tag_name: i386-elf-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}
+          tag_name: i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}

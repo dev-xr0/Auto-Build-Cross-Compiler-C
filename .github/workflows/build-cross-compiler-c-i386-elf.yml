@@ -1,9 +1,9 @@
-name: Auto Build Cross Compiler C i386-elf
+name: Auto Build Cross Compiler C i386-elf-elf
 
 on: 
   push:
     branches:
-      - 'i386-elf'
+      - 'i386-elf-elf'
     paths:
       - '.github/workflows/build-cross-compiler-c-i386-elf.yml'
   schedule:
@@ -12,106 +12,113 @@ on:
 
 jobs:
 
-  build_cross_compiler_c_i386-elf:
+  check_last_versions_gcc_binutils:
     runs-on: ubuntu-latest
-    permissions: 
-      contents: write
+    outputs:
+      VERSION_BINUTILS_LAST_CHECK: ${{ steps.binutils.outputs.VERSION_BINUTILS_LAST_CHECK }}
+      VERSION_GCC_LAST_CHECK: ${{ steps.gcc.outputs.VERSION_GCC_LAST_CHECK }}
 
     steps:
       - name: Vérification du numéro de la dernière version de Binutils
+        id: binutils
         run: |
           VERSION_BINUTILS_LAST_CHECK=$(curl 'https://ftp.gnu.org/gnu/binutils/?C=M;O=D' | sed s/'>'/'\n'/g | grep 'href="binutils-'.*'.tar.gz"' | sed s/'<a href="binutils-'//g | sed s/'.tar.gz"'//g | head --lines=1)
-          echo "VERSION_BINUTILS_LAST_CHECK=$VERSION_BINUTILS_LAST_CHECK" >> $GITHUB_ENV
+          echo "VERSION_BINUTILS_LAST_CHECK=$VERSION_BINUTILS_LAST_CHECK" >> "$GITHUB_OUTPUT"
 
       - name: Vérification du numéro de la dernière version de GCC
+        id: gcc
         run: |
           VERSION_GCC_LAST_CHECK=$(curl 'https://ftp.gnu.org/gnu/gcc/?C=M;O=D' | sed s/'>'/'\n'/g | grep 'href="gcc-'.*'/"' | sed s/'<a href="gcc-'//g | sed s/..$//g | head --lines=1)
-          echo "VERSION_GCC_LAST_CHECK=$VERSION_GCC_LAST_CHECK" >> $GITHUB_ENV
+          echo "VERSION_GCC_LAST_CHECK=$VERSION_GCC_LAST_CHECK" >> "$GITHUB_OUTPUT"
 
+  compare_version_repository:
+    runs-on: ubuntu-latest
+    needs: check_last_versions_gcc_binutils
+    outputs:
+      TAG_CHECK: ${{ steps.tag.outputs.TAG_CHECK }}
+
+    steps:
       - name: Connexion aux dépôt
         uses: actions/checkout@v6
 
       - name: Vérification si la version a déja été compilée sur le dépot
+        id: tag
         run : |
-          TAG_CHECK=$(git ls-remote --tags | grep i386_gcc-${{env.VERSION_GCC_LAST_CHECK}}_binutils-${{env.VERSION_BINUTILS_LAST_CHECK}} || true)
-          echo "TAG_CHECK=$TAG_CHECK" >> $GITHUB_ENV
-
+          TAG_CHECK=$(git ls-remote --tags | grep i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}} || true)
+          echo "TAG_CHECK=$TAG_CHECK" >> "$GITHUB_OUTPUT"
+  
+  build_cross_compiler:
+    if: needs.compare_version_repository.outputs.TAG_CHECK == ""
+    runs-on: ubuntu-latest
+    permissions: 
+      contents: write
+    needs: [check_last_versions_gcc_binutils, compare_version_repository]
+  
+    steps:
       - name: Mise à jour des dépôts
-        if: env.TAG_CHECK == ''
         run: sudo apt update -y
       
       - name: Installation des dépendences
-        if: env.TAG_CHECK == ''
         run: sudo apt install bison flex libgmp3-dev libmpc-dev libmpfr-dev texinfo gcc g++ make -y
       
       - name: Récupération du code source de Binutils et de GCC
-        if: env.TAG_CHECK == ''
         run: |
-          curl -O https://ftp.gnu.org/gnu/gcc/gcc-${{env.VERSION_GCC_LAST_CHECK}}/gcc-${{env.VERSION_GCC_LAST_CHECK}}.tar.gz
-          curl -O https://ftp.gnu.org/gnu/binutils/binutils-${{env.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
+          curl -O https://ftp.gnu.org/gnu/gcc/gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}/gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}.tar.gz
+          curl -O https://ftp.gnu.org/gnu/binutils/binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
 
       - name: Extraction du code source
-        if: env.TAG_CHECK == ''
         run: |
-          tar -xf gcc-${{env.VERSION_GCC_LAST_CHECK}}.tar.gz 
-          tar -xf binutils-${{env.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
+          tar -xf gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}.tar.gz 
+          tar -xf binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
       
       - name: Création des sous-répertoires de build
-        if: env.TAG_CHECK == ''
         run: mkdir gcc-build binutils-build cross-compiler-build
 
       - name: Configuration des variables d'environnement
-        if: env.TAG_CHECK == ''
         run: |
-          echo "TARGET=i386-elf" >> $GITHUB_ENV
+          echo "TARGET=i386-elf-elf" >> $GITHUB_ENV
           echo "PREFIX=${GITHUB_WORKSPACE}/cross-compiler-build" >> $GITHUB_ENV
           echo "${GITHUB_WORKSPACE}/cross-compiler-build/bin" >> $GITHUB_PATH
 
       - name: Paramétrage du build de Binutils
-        if: env.TAG_CHECK == ''
         working-directory: binutils-build
         run: |
-          ../binutils-${{env.VERSION_BINUTILS_LAST_CHECK}}/configure --target=$TARGET --prefix="$PREFIX" --with-sysroot --disable-nls --disable-werror
+          ../binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}/configure --target=$TARGET --prefix="$PREFIX" --with-sysroot --disable-nls --disable-werror
 
       - name: Compilation de Binutils
-        if: env.TAG_CHECK == ''
         working-directory: binutils-build
         run: |
           make -j$(nproc)
       
       - name: Copie des fichiers compilés de Binutils
-        if: env.TAG_CHECK == ''
         working-directory: binutils-build
         run: |
           make install
 
       - name: Paramétrage du build de GCC
-        if: env.TAG_CHECK == ''
         working-directory: gcc-build
-        run: ../gcc-${{env.VERSION_GCC_LAST_CHECK}}/configure --target=${{env.TARGET}} --prefix="${{env.PREFIX}}" --disable-nls --enable-languages=c --without-headers
+        run: ../gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}/configure --target=${{env.TARGET}} --prefix="${{env.PREFIX}}" --disable-nls --enable-languages=c --without-headers
 
       - name: Compilation de GCC
-        if: env.TAG_CHECK == ''
         working-directory: gcc-build
         run: |
           make all-gcc -j$(nproc) 
           make all-target-libgcc -j$(nproc)
 
       - name: Copie des fichiers compilés de GCC
-        if: env.TAG_CHECK == ''
         working-directory: gcc-build
         run: |
-          
           make install-gcc 
           make install-target-libgcc
       
       - name: Compression du dossier final
-        if: env.TAG_CHECK == ''
-        run: tar -czf cross_compiler_c_i386_gcc-${{env.VERSION_GCC_LAST_CHECK}}_binutils-${{env.VERSION_BINUTILS_LAST_CHECK}}.tar.gz cross-compiler-build
+        run: tar -czf cross_compiler_c_i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz cross-compiler-build
+
+      - name: Connexion aux dépôt
+        uses: actions/checkout@v6
 
       - name: Publication du fichier sur le dépôt
-        if: env.TAG_CHECK == ''
         uses: softprops/action-gh-release@v3
         with: 
-          files: cross_compiler_c_i386_gcc-${{env.VERSION_GCC_LAST_CHECK}}_binutils-${{env.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
-          tag_name: i386_gcc-${{env.VERSION_GCC_LAST_CHECK}}_binutils-${{env.VERSION_BINUTILS_LAST_CHECK}}
+          files: cross_compiler_c_i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
+          tag_name: i386-elf-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}

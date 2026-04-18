@@ -9,4 +9,4 @@ Si vous souhaitez le compiler vous-même, il y a 3 scripts en fonctions de votre
 - Linux Fedora ou dérivé / Windows WSL avec Fedora => build_fedora.sh
 - Autre configuration mais avec Docker installé (Windows/MacOS/Linux) => docker_compose.yml
 ### Source utilisé pour créer les scripts
-- Vidéo Youtube => "x86 Operating Systems - Setting up a Cross Compiler" (OliveStem)
+- Vidéo Youtube => ["x86 Operating Systems - Setting up a Cross Compiler" (OliveStem)](https://youtu.be/zBorEnGhPv8?si=ZDCqEfTR0VaWpMX8)

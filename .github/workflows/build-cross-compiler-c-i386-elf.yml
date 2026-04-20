@@ -25,14 +25,14 @@ jobs:
         run: |
           VERSION_BINUTILS_LAST_CHECK=$(curl 'https://ftp.gnu.org/gnu/binutils/?C=M;O=D' | sed s/'>'/'\n'/g | grep 'href="binutils-'.*'.tar.gz"' | sed s/'<a href="binutils-'//g | sed s/'.tar.gz"'//g | head --lines=1)
           echo "VERSION_BINUTILS_LAST_CHECK=$VERSION_BINUTILS_LAST_CHECK" >> "$GITHUB_OUTPUT"
-          echo Last version => ${VERSION_BINUTILS_LAST_CHECK}
+          echo "Last version => ${VERSION_BINUTILS_LAST_CHECK}"
 
       - name: Vérification du numéro de la dernière version de GCC
         id: gcc
         run: |
           VERSION_GCC_LAST_CHECK=$(curl 'https://ftp.gnu.org/gnu/gcc/?C=M;O=D' | sed s/'>'/'\n'/g | grep 'href="gcc-'.*'/"' | sed s/'<a href="gcc-'//g | sed s/..$//g | head --lines=1)
           echo "VERSION_GCC_LAST_CHECK=$VERSION_GCC_LAST_CHECK" >> "$GITHUB_OUTPUT"
-          echo Last version => ${VERSION_GCC_LAST_CHECK}
+          echo "Last version => ${VERSION_GCC_LAST_CHECK}"
 
   compare_version_repository:
     runs-on: ubuntu-latest

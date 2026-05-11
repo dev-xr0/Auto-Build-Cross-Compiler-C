@@ -58,6 +58,9 @@ jobs:
     needs: [check_last_versions_gcc_binutils, compare_version_repository]
   
     steps:
+      - name: Connexion aux dépôt
+        uses: actions/checkout@v6
+    
       - name: Mise à jour des dépôts
         run: sudo apt update -y
       
@@ -116,9 +119,6 @@ jobs:
       
       - name: Compression du dossier final
         run: tar -czf cross_compiler_c_i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz cross-compiler-build
-
-      - name: Connexion aux dépôt
-        uses: actions/checkout@v6
 
       - name: Publication du fichier sur le dépôt
         uses: softprops/action-gh-release@v3

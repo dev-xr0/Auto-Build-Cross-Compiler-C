@@ -1,13 +1,13 @@
 name: Auto Build Cross Compiler C i386-elf
 
-on: 
+on:
   push:
     branches:
       - 'i386-elf'
     paths:
       - '.github/workflows/build-cross-compiler-c-i386-elf.yml'
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '1 23 * * 1'
       timezone: 'Europe/Paris'
   workflow_dispatch:
 
@@ -49,24 +49,24 @@ jobs:
         run : |
           TAG_CHECK=$(git ls-remote --tags | grep i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}} || true)
           echo "TAG_CHECK=$TAG_CHECK" >> "$GITHUB_OUTPUT"
-  
+
   build_cross_compiler:
     if: needs.compare_version_repository.outputs.TAG_CHECK == ''
     runs-on: ubuntu-latest
-    permissions: 
+    permissions:
       contents: write
     needs: [check_last_versions_gcc_binutils, compare_version_repository]
-  
+
     steps:
       - name: Connexion aux dépôt
         uses: actions/checkout@v6
-    
+
       - name: Mise à jour des dépôts
         run: sudo apt update -y
-      
+
       - name: Installation des dépendences
         run: sudo apt install bison flex libgmp3-dev libmpc-dev libmpfr-dev texinfo gcc g++ make -y
-      
+
       - name: Récupération du code source de Binutils et de GCC
         run: |
           curl -O https://ftp.gnu.org/gnu/gcc/gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}/gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}.tar.gz
@@ -74,9 +74,9 @@ jobs:
 
       - name: Extraction du code source
         run: |
-          tar -xf gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}.tar.gz 
+          tar -xf gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}.tar.gz
           tar -xf binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
-      
+
       - name: Création des sous-répertoires de build
         run: mkdir gcc-build binutils-build cross-compiler-build
 
@@ -95,7 +95,7 @@ jobs:
         working-directory: binutils-build
         run: |
           make -j$(nproc)
-      
+
       - name: Copie des fichiers compilés de Binutils
         working-directory: binutils-build
         run: |
@@ -108,20 +108,20 @@ jobs:
       - name: Compilation de GCC
         working-directory: gcc-build
         run: |
-          make all-gcc -j$(nproc) 
+          make all-gcc -j$(nproc)
           make all-target-libgcc -j$(nproc)
 
       - name: Copie des fichiers compilés de GCC
         working-directory: gcc-build
         run: |
-          make install-gcc 
+          make install-gcc
           make install-target-libgcc
-      
+
       - name: Compression du dossier final
         run: tar -czf cross_compiler_c_i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz cross-compiler-build
 
       - name: Publication du fichier sur le dépôt
         uses: softprops/action-gh-release@v3
-        with: 
+        with:
           files: cross_compiler_c_i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}.tar.gz
           tag_name: i386-elf_gcc-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_GCC_LAST_CHECK}}_binutils-${{needs.check_last_versions_gcc_binutils.outputs.VERSION_BINUTILS_LAST_CHECK}}

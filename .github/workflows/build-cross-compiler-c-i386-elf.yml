@@ -7,7 +7,7 @@ on:
     paths:
       - '.github/workflows/build-cross-compiler-c-i386-elf.yml'
   schedule:
-    - cron: '1 23 * * 1'
+    - cron: '23 1 * * 1'
       timezone: 'Europe/Paris'
   workflow_dispatch:
 

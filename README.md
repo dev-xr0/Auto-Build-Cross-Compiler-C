@@ -4,6 +4,14 @@ L'objectif de ce dépôt est de faciliter l'utilisation et la compilation d'un c
 ## Archives compilées automatiquement
 Lors d'une nouvelle version du code source des outils de compilation [GCC](https://ftp.gnu.org/gnu/gcc/?C=M;O=D) ou [Binutils](https://ftp.gnu.org/gnu/binutils/?C=M;O=D) est disponible (1 vérification par semaine, le lundi matin), Github lance automatiquement un workflow qui compile automatiquement le compilateur et publie l'archive dans les [Releases](https://github.com/dev-xr0/Auto-Build-Cross-Compiler-C/releases). <br/>
 Les avantages de ces archives sont qu'elles sont déjà compilées, presque toujours à jour et fiable puisque ses étapes de compilations sont publiques et donc vérifiable.
+#### Récupérer l'archive de la dernière Release
+```bash
+LAST_RELEASE_TAG=$(curl -s https://api.github.com/repos/dev-xr0/Auto-Build-Cross-Compiler-C/releases | jq -r '.[].tag_name' | sed '/i386-elf/!d' | head -n 1)
+echo "Version => $LAST_RELEASE_TAG"
+curl -L -o cross_compiler_c.tar.gz "https://github.com/dev-xr0/Auto-Build-Cross-Compiler-C/releases/download/${LAST_RELEASE_TAG}/cross_compiler_c_${LAST_RELEASE_TAG}.tar.gz"
+tar -xzf cross_compiler_c.tar.gz -C ../cross_compiler_c
+rm -f cross_compiler_c.tar.gz
+```
 ## Compilation manuelle
 Si vous souhaitez le compiler vous-même, il y a 3 scripts disponibles en fonction de votre plateforme :
 - Linux Debian ou dérivé / Windows WSL avec Debian ou dérivé => build_debian.sh

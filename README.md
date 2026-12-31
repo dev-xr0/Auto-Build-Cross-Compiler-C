@@ -1,12 +1,15 @@
-# Compilation d'un cross compiler c pour l'architecture i386-elf
+# <img width="100" alt="Logo de GNU" src="https://github.com/user-attachments/assets/3fc8894b-b192-4876-bf05-7b18a9e56975" /> <img width="100" alt="Logo de GCC" src="https://github.com/user-attachments/assets/3c0cbe49-c410-4539-8b92-82b59383f1df" /> Compilation d'un compilateur croisé C pour l'architecture i386-elf
 ## Objectif
-Ce dépôt a été créé principalement pour aider les personnes qui débutent dans le développement d'OS avec l'architecture x86 en 32 bits (i386). Il est censé permettre de faciliter l'utilisation d'un compilateur croisé (Fichiers compilés dans les Releases) et sa compilation (Script Bash ou Docker fourni). Je débute également donc si vous voyez une erreur ou que vous souhaitez ajouter une autre architecture, n'hésitez pas à me faire remarquer dans les Issues.
-### Fichiers compilés automatiquement
-Les fichiers compilés automatiquement dans les Releases sont générés automatiquement via une Github Action lors d'une nouvelle version du code source des outils de compilation GCC et Binutils. Ce qui à pour avantage de permettre aux fichiers d'être toujours à jour ainsi d'être également de pouvoir être verifié puisque via Github Actions, on peut voir toutes les commandes exécutées pour la conception du compilateur.
-### Compilation manuelle
-Si vous souhaitez le compiler vous-même, il y a 3 scripts en fonctions de votre plateforme :
-- Linux Debian ou dérivé / Windows WSL avec Debian => build_debian.sh
-- Linux Fedora ou dérivé / Windows WSL avec Fedora => build_fedora.sh
+L'objectif de ce dépôt est de faciliter l'utilisation et la compilation d'un compilateur croisé C pour l'architecture i386-elf.
+## Archives compilées automatiquement
+Lors d'une nouvelle version du code source des outils de compilation GCC ou Binutils est disponible (1 vérification par semaine, le lundi matin), Github lance automatiquement un workflow qui compile automatiquement le compilateur et publie l'archive dans les Releases. 
+Les avantages de ces archives sont qu'elles sont déjà compilées, presque toujours à jour et fiable puisque ses étapes de compilations sont publiques et donc vérifiable.
+## Compilation manuelle
+Si vous souhaitez le compiler vous-même, il y a 3 scripts disponibles en fonction de votre plateforme :
+- Linux Debian ou dérivé / Windows WSL avec Debian ou dérivé => build_debian.sh
+- Linux Fedora ou dérivé / Windows WSL avec Fedora ou dérivé => build_fedora.sh
 - Autre configuration mais avec Docker installé (Windows/MacOS/Linux) => docker_compose.yml
-### Source utilisé pour créer les scripts
-- Vidéo Youtube => ["x86 Operating Systems - Setting up a Cross Compiler" (OliveStem)](https://youtu.be/zBorEnGhPv8?si=ZDCqEfTR0VaWpMX8)
+## Source utilisée pour créer les scripts
+Vidéo Youtube => <a href="https://youtu.be/zBorEnGhPv8?si=ZDCqEfTR0VaWpMX8"> x86 Operating Systems - Setting up a Cross Compiler (OliveStem)</a>
+## Remarque
+Je ne suis pas un expert donc si vous voyez une erreur ou encore que vous souhaitez ajouter une autre architecture, n'hésitez pas à créer une Issue.

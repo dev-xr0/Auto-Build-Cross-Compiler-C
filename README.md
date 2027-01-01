@@ -10,15 +10,15 @@ curl https://raw.githubusercontent.com/dev-xr0/Auto-Build-Cross-Compiler-C/refs/
 ```
 ## Compilation manuelle
 Si vous souhaitez le compiler vous-même, il y a 3 scripts disponibles en fonction de votre plateforme :
-- Linux Debian ou dérivé / Windows WSL avec Debian ou dérivé => build_debian.sh
+#### Linux Debian ou dérivé / Windows WSL avec Debian ou dérivé => build_debian.sh
 ```bash
 curl https://raw.githubusercontent.com/dev-xr0/Auto-Build-Cross-Compiler-C/refs/heads/i386-elf/build_debian.sh | sh
 ```
-- Linux Fedora ou dérivé / Windows WSL avec Fedora ou dérivé => build_fedora.sh
+#### Linux Fedora ou dérivé / Windows WSL avec Fedora ou dérivé => build_fedora.sh
 ```bash
 curl https://raw.githubusercontent.com/dev-xr0/Auto-Build-Cross-Compiler-C/refs/heads/i386-elf/build_fedora.sh | sh
 ```
-- Autre configuration mais avec Docker installé (Windows/MacOS/Linux) => docker_compose.yml
+#### Autre configuration mais avec Docker installé (Windows/MacOS/Linux) => docker_compose.yml
 ```bash
 curl -o docker-compose.yml https://raw.githubusercontent.com/dev-xr0/Auto-Build-Cross-Compiler-C/refs/heads/i386-elf/docker-compose.yml && docker compose up
 ```
